@@ -1,19 +1,34 @@
 const $ = (id) => document.getElementById(id);
 
+// statistik
 const total = $('stat-total');
 const tersedia = $('stat-available');
 const dipinjam = $('stat-borrowed');
+
+// isi tabel alat
 const daftarAlat = $('equipment-list');
 const daftarAlatHp = $('equipment-list-mobile');
+
+// form pinjam
 const formPinjam = $('borrow-form');
 const inputNama = $('borrower-name');
 const pilihAlat = $('equipment-id');
 const tombolPinjam = $('btn-borrow');
+
+// riwayat di tabel
 const daftarRiwayat = $('loan-list');
 const daftarRiwayatHp = $('loan-list-mobile');
+
+// notifikasi
 const pesan = $('message');
+
+// muat ulang
 const tombolMuat = $('refresh-btn');
+
+// tanggal pinjam
 const inputTanggal = $('tanggal');
+
+
 
 const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const LENCANA = 'rounded-full px-2.5 py-0.5 text-xs font-medium ';
@@ -192,10 +207,8 @@ function kembalikan(e) {
 
 [daftarRiwayat, daftarRiwayatHp].forEach((el) => el.addEventListener('click', kembalikan));
 
-$('formTambahAlat').addEventListener('submit', (e) => {
-  e.preventDefault();
-  tampilkanPesan('Fitur tambah alat belum tersedia.', true);
-});
-
 inputTanggal.value = hariIni();
+
+// jalankan data
 muatData();
+
