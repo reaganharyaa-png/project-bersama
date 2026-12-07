@@ -1,75 +1,29 @@
-// public/app.js - PinjamLab (versi pemula)
+// public/app.js - PinjamLab (JavaScript vanila, versi pemula)
 // File ini mengatur halaman: mengambil data dari server, menampilkannya,
 // dan menangani klik tombol.
 
-<<<<<<< HEAD
-// statistik
-const total = $('stat-total');
-const tersedia = $('stat-available');
-const dipinjam = $('stat-borrowed');
+// Batas maksimal alat yang boleh dipinjam satu orang pada waktu yang sama
+const BATAS_PINJAM = 2;
 
-// isi tabel alat
-const daftarAlat = $('equipment-list');
-const daftarAlatHp = $('equipment-list-mobile');
+// Tempat menyimpan data terbaru dari server (dipakai untuk pengecekan di form)
+let dataAlat = [];
+let dataPinjam = [];
 
-// form pinjam
-const formPinjam = $('borrow-form');
-const inputNama = $('borrower-name');
-const pilihAlat = $('equipment-id');
-const tombolPinjam = $('btn-borrow');
-
-// riwayat di tabel
-const daftarRiwayat = $('loan-list');
-const daftarRiwayatHp = $('loan-list-mobile');
-
-// notifikasi
-const pesan = $('message');
-
-// muat ulang
-const tombolMuat = $('refresh-btn');
-
-// tanggal pinjam
-const inputTanggal = $('tanggal');
-
-
-
-const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-const LENCANA = 'rounded-full px-2.5 py-0.5 text-xs font-medium ';
-const TOMBOL = 'rounded-xl border-[1.5px] border-brand px-5 py-3 text-sm font-semibold text-brand-dark';
-
-const aman = (teks) => {
-  const div = document.createElement('div');
-  div.textContent = teks;
-  return div.innerHTML;
-};
-
-const hariIni = () => new Date().toLocaleDateString('en-CA');
-const dua = (angka) => String(angka).padStart(2, '0');
-
-const tulisTanggal = (teks) => {
-  const t = new Date(teks);
-  return `${t.getDate()} ${BULAN[t.getMonth()]} ${t.getFullYear()}, ${dua(t.getHours())}.${dua(t.getMinutes())}`;
-};
-
-const lencana = (ok, ya, tidak) => {
-  const warna = ok ? 'bg-teal-100 text-teal-800' : 'bg-amber-100 text-amber-800';
-  return `<span class="${LENCANA}${warna}">${ok ? ya : tidak}</span>`;
-};
-const lencanaAlat = (status) => lencana(status === 'available', 'Tersedia', 'Dipinjam');
-const lencanaRiwayat = (status) => lencana(status === 'dikembalikan', 'Dikembalikan', 'Dipinjam');
-
-let waktuPesan;
-function tampilkanPesan(teks, gagal) {
-  const warna = gagal ? 'bg-red-100 text-red-800' : 'bg-[#CCFBF1] text-teal-900';
-  pesan.className = `rounded-xl px-4 py-3 text-sm font-medium ${warna}`;
-  pesan.textContent = teks;
-  clearTimeout(waktuPesan);
-  waktuPesan = setTimeout(() => (pesan.className = 'hidden'), 4000);
-=======
 // Fungsi kecil untuk mengambil elemen HTML berdasarkan ID-nya
 function ambil(id) {
   return document.getElementById(id);
->>>>>>> 69bfc7a76296291cd2943d25bbda19faf88c9691
+}
+
+// Fungsi kecil untuk membuat elemen HTML baru (div, span, b, li, dst.)
+function buatElemen(tag, kelas, teks) {
+  const elemen = document.createElement(tag);
+  if (kelas) {
+    elemen.className = kelas;
+  }
+  if (teks) {
+    elemen.textContent = teks; // textContent lebih aman daripada innerHTML
+  }
+  return elemen;
 }
 
 // ---------------------------------------------------------
@@ -91,7 +45,7 @@ async function request(url, method, body) {
   // Kalau server membalas error (400, 404, 409, 500), lempar pesannya
   if (respons.ok === false) {
     const error = new Error(data.message || 'Terjadi kesalahan');
-    error.kode = respons.status; // simpan kode error (misalnya 409)
+    error.kode = respons.status;
     throw error;
   }
   return data;
@@ -104,9 +58,9 @@ function tampilkanPesan(teks, berhasil) {
   const kotak = ambil('message');
   kotak.textContent = teks;
   if (berhasil) {
-    kotak.className = 'mt-4 rounded-lg px-4 py-3 text-sm bg-green-100 text-green-800';
+    kotak.className = 'rounded-xl bg-[#CCFBF1] px-4 py-3 text-sm text-[#115E59]';
   } else {
-    kotak.className = 'mt-4 rounded-lg px-4 py-3 text-sm bg-amber-100 text-amber-800';
+    kotak.className = 'rounded-xl bg-[#FEF3C7] px-4 py-3 text-sm text-[#92400E]';
   }
 }
 
@@ -114,13 +68,13 @@ function tampilkanPesan(teks, berhasil) {
 // 3. RENDER: menggambar data ke halaman
 // ---------------------------------------------------------
 
-// Membuat satu kolom (td) berisi teks, lalu memasukkannya ke baris (tr)
-function buatKolom(baris, teks, kelas) {
-  const kolom = document.createElement('td');
-  kolom.className = kelas || 'px-4 py-3';
-  kolom.textContent = teks; // textContent lebih aman daripada innerHTML
-  baris.appendChild(kolom);
-  return kolom;
+// Label kecil berbentuk pil: "Tersedia", "Dipinjam", atau "Dikembalikan"
+function buatLabelStatus(teks, kuning) {
+  let warna = 'bg-[#CCFBF1] text-[#0F766E]'; // hijau
+  if (kuning) {
+    warna = 'bg-[#FEF3C7] text-[#B45309]'; // kuning
+  }
+  return buatElemen('span', 'inline-block rounded-full px-3 py-[3px] text-xs font-medium ' + warna, teks);
 }
 
 // Kartu ringkasan: total, tersedia, dipinjam
@@ -136,85 +90,119 @@ function tampilkanRingkasan(daftarAlat) {
   ambil('stat-borrowed').textContent = jumlahDipinjam;
 }
 
-// Tabel daftar alat
+// Daftar alat
 function tampilkanDaftarAlat(daftarAlat) {
-  const isiTabel = ambil('equipment-list');
-  isiTabel.innerHTML = ''; // kosongkan dulu
+  const daftar = ambil('equipment-list');
+  daftar.innerHTML = ''; // kosongkan dulu
 
   for (let i = 0; i < daftarAlat.length; i++) {
     const alat = daftarAlat[i];
     const dipinjam = alat.status === 'borrowed';
-    const baris = document.createElement('tr');
 
-    buatKolom(baris, i + 1);
-    buatKolom(baris, alat.name);
-    buatKolom(baris, alat.category);
-
+    // Satu baris (li)
+    let kelasBaris = 'grid grid-cols-[1fr_auto] items-center gap-x-2 border-b border-[#DCEBEE] py-3 md:min-h-[58px] md:grid-cols-[56px_1fr_170px_150px]';
     if (dipinjam) {
-      // Alat yang dipinjam: baris berwarna kuning dan bisa diklik
-      baris.className = 'bg-amber-50 cursor-pointer hover:bg-amber-100';
-      buatKolom(baris, 'Dipinjam', 'px-4 py-3 font-semibold text-amber-700');
+      // Alat yang dipinjam: bisa diklik dan berubah warna saat disorot
+      kelasBaris = kelasBaris + ' cursor-pointer hover:bg-[#FEF3C7]/50';
+    }
+    const baris = buatElemen('li', kelasBaris);
 
-      // Kalau baris ini diklik, muncul pesan
+    // Kolom nomor (hanya tampil di layar lebar)
+    baris.appendChild(buatElemen('span', 'hidden text-[#5B7480] md:block', i + 1));
+
+    // Kolom nama dan kategori
+    baris.appendChild(buatElemen('b', 'col-start-1 font-semibold md:col-start-auto', alat.name));
+    baris.appendChild(buatElemen('span', 'col-start-1 text-xs text-[#5B7480] md:col-start-auto md:text-[15px] md:text-[#0F2A35]', alat.category));
+
+    // Kolom status
+    const kolomStatus = buatElemen('span', 'col-start-2 row-span-2 row-start-1 self-center md:col-start-auto md:row-span-1 md:row-start-auto');
+    if (dipinjam) {
+      kolomStatus.appendChild(buatLabelStatus('Dipinjam', true));
       baris.addEventListener('click', function () {
-        tampilkanPesan('Barang telah dipinjam', false);
+        tampilkanPesan('Alat sedang dipinjam', false);
       });
     } else {
-      buatKolom(baris, 'Tersedia', 'px-4 py-3 font-semibold text-teal-700');
+      kolomStatus.appendChild(buatLabelStatus('Tersedia', false));
     }
+    baris.appendChild(kolomStatus);
 
-    isiTabel.appendChild(baris);
+    daftar.appendChild(baris);
   }
 }
 
-// Pilihan alat di form: semua alat tetap tampil (termasuk yang dipinjam)
+// Pilihan alat di form: SEMUA alat tetap tampil (termasuk yang dipinjam)
 function tampilkanPilihanAlat(daftarAlat) {
   const pilihan = ambil('equipment-id');
-  pilihan.innerHTML = '<option value="">Pilih alat yang tersedia</option>';
+  const pilihanSebelumnya = pilihan.value; // ingat pilihan agar tidak hilang saat refresh
+  pilihan.innerHTML = '<option value="">Pilih alat</option>';
 
   for (let i = 0; i < daftarAlat.length; i++) {
     const alat = daftarAlat[i];
     const opsi = document.createElement('option');
     opsi.value = alat.id;
-    opsi.textContent = alat.name + ' (' + alat.category + ')';
+
+    if (alat.status === 'borrowed') {
+      opsi.textContent = alat.name + ' (' + alat.category + ') - sedang dipinjam';
+    } else {
+      opsi.textContent = alat.name + ' (' + alat.category + ')';
+    }
     pilihan.appendChild(opsi);
   }
+
+  pilihan.value = pilihanSebelumnya;
 }
 
-// Tabel riwayat peminjaman
+// Riwayat peminjaman
 function tampilkanRiwayat(daftarPinjam) {
-  const isiTabel = ambil('loan-list');
-  isiTabel.innerHTML = '';
+  const daftar = ambil('loan-list');
+  daftar.innerHTML = '';
 
   for (let i = 0; i < daftarPinjam.length; i++) {
     const pinjam = daftarPinjam[i];
     const masihDipinjam = pinjam.status === 'dipinjam';
-    const baris = document.createElement('tr');
 
-    buatKolom(baris, pinjam.equipment_name);
-    buatKolom(baris, pinjam.borrower_name);
-    buatKolom(baris, new Date(pinjam.borrowed_at).toLocaleString('id-ID'));
+    const baris = buatElemen('li', 'grid grid-cols-2 items-center gap-x-2 gap-y-0.5 rounded-xl bg-[#EEF6F8] p-3 text-[13px] md:min-h-[58px] md:grid-cols-[1.5fr_1fr_1.4fr_1fr_120px] md:gap-0 md:rounded-none md:border-b md:border-[#DCEBEE] md:bg-transparent md:p-0 md:py-3 md:text-[15px]');
 
+    // Nama alat
+    baris.appendChild(buatElemen('b', 'order-1 text-[15px] font-semibold', pinjam.equipment_name));
+
+    // Status
+    const kolomStatus = buatElemen('span', 'order-2 justify-self-end md:order-4 md:justify-self-start');
     if (masihDipinjam) {
-      buatKolom(baris, 'Dipinjam', 'px-4 py-3 font-semibold text-amber-700');
+      kolomStatus.appendChild(buatLabelStatus('Dipinjam', true));
     } else {
-      buatKolom(baris, 'Dikembalikan', 'px-4 py-3 font-semibold text-teal-700');
+      kolomStatus.appendChild(buatLabelStatus('Dikembalikan', false));
     }
+    baris.appendChild(kolomStatus);
 
-    // Kolom aksi: tombol Kembalikan hanya untuk yang masih dipinjam
-    const kolomAksi = buatKolom(baris, '');
+    // Nama peminjam (tulisan "Peminjam:" hanya tampil di HP)
+    const kolomPeminjam = buatElemen('span', 'order-3 col-span-2 mt-2 md:order-2 md:col-span-1 md:mt-0');
+    kolomPeminjam.appendChild(buatElemen('span', 'md:hidden', 'Peminjam: '));
+    kolomPeminjam.appendChild(document.createTextNode(pinjam.borrower_name));
+    baris.appendChild(kolomPeminjam);
+
+    // Tanggal (tulisan "Tanggal:" hanya tampil di HP)
+    const kolomTanggal = buatElemen('span', 'order-4 col-span-2 md:order-3 md:col-span-1');
+    kolomTanggal.appendChild(buatElemen('span', 'md:hidden', 'Tanggal: '));
+    kolomTanggal.appendChild(document.createTextNode(new Date(pinjam.borrowed_at).toLocaleString('id-ID')));
+    baris.appendChild(kolomTanggal);
+
+    // Kolom aksi: tombol Kembali hanya untuk yang masih dipinjam
     if (masihDipinjam) {
-      const tombol = document.createElement('button');
+      const kolomAksi = buatElemen('span', 'order-5 col-span-2 mt-2 md:col-span-1 md:mt-0');
+      const tombol = buatElemen('button', 'h-[46px] w-full rounded-xl border-[1.5px] border-[#0E7490] bg-white font-semibold text-[#0E7490] hover:bg-[#EEF6F8] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#0E7490]/30 disabled:opacity-60 md:h-[38px] md:w-auto md:px-5 md:text-sm', 'Kembali');
       tombol.type = 'button';
-      tombol.textContent = 'Kembalikan';
-      tombol.className = 'rounded-lg bg-teal-700 px-3 py-1 text-white hover:bg-teal-800';
+      tombol.setAttribute('aria-label', 'Kembalikan ' + pinjam.equipment_name);
       tombol.addEventListener('click', function () {
         kembalikan(pinjam.id, tombol);
       });
       kolomAksi.appendChild(tombol);
+      baris.appendChild(kolomAksi);
+    } else {
+      baris.appendChild(buatElemen('span', 'order-5 hidden text-[#5B7480] md:block', '-'));
     }
 
-    isiTabel.appendChild(baris);
+    daftar.appendChild(baris);
   }
 }
 
@@ -225,14 +213,47 @@ async function refresh() {
   const alat = await request('/api/equipment');
   const pinjam = await request('/api/loans');
 
-  tampilkanRingkasan(alat.data);
-  tampilkanDaftarAlat(alat.data);
-  tampilkanPilihanAlat(alat.data);
-  tampilkanRiwayat(pinjam.data);
+  // Simpan data terbaru supaya bisa dipakai untuk pengecekan
+  dataAlat = alat.data;
+  dataPinjam = pinjam.data;
+
+  tampilkanRingkasan(dataAlat);
+  tampilkanDaftarAlat(dataAlat);
+  tampilkanPilihanAlat(dataAlat);
+  tampilkanRiwayat(dataPinjam);
 }
 
 // ---------------------------------------------------------
-// 5. AKSI: apa yang terjadi saat tombol diklik
+// 5. FUNGSI BANTU: pengecekan sebelum meminjam
+// ---------------------------------------------------------
+
+// Mencari satu alat berdasarkan id
+function cariAlat(id) {
+  for (let i = 0; i < dataAlat.length; i++) {
+    if (dataAlat[i].id === id) {
+      return dataAlat[i];
+    }
+  }
+  return null; // tidak ketemu
+}
+
+// Menghitung berapa alat yang SEDANG dipinjam oleh satu orang
+function hitungPinjamanAktif(namaPeminjam) {
+  let jumlah = 0;
+  const namaCari = namaPeminjam.toLowerCase();
+
+  for (let i = 0; i < dataPinjam.length; i++) {
+    const sama = dataPinjam[i].borrower_name.toLowerCase() === namaCari;
+    const masihDipinjam = dataPinjam[i].status === 'dipinjam';
+    if (sama && masihDipinjam) {
+      jumlah = jumlah + 1;
+    }
+  }
+  return jumlah;
+}
+
+// ---------------------------------------------------------
+// 6. AKSI: apa yang terjadi saat tombol diklik
 // ---------------------------------------------------------
 
 // Mengembalikan alat
@@ -248,32 +269,95 @@ async function kembalikan(idPinjam, tombol) {
   }
 }
 
-// Form pinjam
+// Form pinjam alat
 ambil('borrow-form').addEventListener('submit', async function (event) {
   event.preventDefault(); // cegah halaman reload
 
+  const idAlat = Number(ambil('equipment-id').value);
+  const namaPeminjam = ambil('borrower-name').value.trim();
+
+  // Pengecekan 1: form harus diisi
+  if (namaPeminjam.length < 2) {
+    tampilkanPesan('Nama peminjam minimal 2 karakter', false);
+    return;
+  }
+  if (idAlat === 0) {
+    tampilkanPesan('Pilih alat terlebih dahulu', false);
+    return;
+  }
+
+  // Pengecekan 2: alat sedang dipinjam?
+  const alat = cariAlat(idAlat);
+  if (alat !== null && alat.status === 'borrowed') {
+    tampilkanPesan('Alat sedang dipinjam', false);
+    alert('Alat sedang dipinjam');
+    return;
+  }
+
+  // Pengecekan 3: satu orang maksimal meminjam 2 alat
+  if (hitungPinjamanAktif(namaPeminjam) >= BATAS_PINJAM) {
+    const pesanBatas = namaPeminjam + ' sudah meminjam ' + BATAS_PINJAM + ' alat. Kembalikan dulu salah satunya.';
+    tampilkanPesan(pesanBatas, false);
+    alert(pesanBatas);
+    return;
+  }
+
+  // Semua pengecekan lolos, kirim ke server
   const tombol = ambil('btn-borrow');
   tombol.disabled = true;
 
   try {
     const hasil = await request('/api/loans', 'POST', {
-      equipment_id: Number(ambil('equipment-id').value),
-      borrower_name: ambil('borrower-name').value.trim(),
+      equipment_id: idAlat,
+      borrower_name: namaPeminjam,
     });
     tampilkanPesan(hasil.message || 'Berhasil dipinjam', true);
     ambil('borrower-name').value = '';
+    ambil('equipment-id').value = '';
     await refresh();
     console.log('Berhasil dipinjam - kode ' + hasil.kode, hasil); // lihat di F12
     alert('Berhasil dipinjam');
   } catch (error) {
     if (error.kode === 409) {
-      // Alat yang dipilih sedang dipinjam
-      tampilkanPesan('Barang telah dipinjam', false);
-      alert('Barang telah dipinjam');
+      // Server bilang alat sudah dipinjam orang lain
+      tampilkanPesan('Alat sedang dipinjam', false);
+      alert('Alat sedang dipinjam');
+      await refresh(); // segarkan data supaya status terbaru tampil
     } else {
       tampilkanPesan(error.message, false);
     }
     console.error('Gagal meminjam - kode ' + error.kode + ': ' + error.message); // lihat di F12
+  }
+
+  tombol.disabled = false;
+});
+
+// Form tambah alat
+ambil('add-form').addEventListener('submit', async function (event) {
+  event.preventDefault();
+
+  const nama = ambil('equipment-name').value.trim();
+  const kategori = ambil('equipment-category').value.trim();
+
+  if (nama === '' || kategori === '') {
+    tampilkanPesan('Nama alat dan kategori harus diisi', false);
+    return;
+  }
+
+  const tombol = ambil('btn-add-equipment');
+  tombol.disabled = true;
+
+  try {
+    const hasil = await request('/api/equipment', 'POST', {
+      name: nama,
+      category: kategori,
+    });
+    tampilkanPesan(hasil.message || 'Alat berhasil ditambahkan', true);
+    ambil('equipment-name').value = '';
+    ambil('equipment-category').value = '';
+    await refresh();
+  } catch (error) {
+    tampilkanPesan(error.message, false);
   }
 
   tombol.disabled = false;
@@ -286,22 +370,7 @@ ambil('refresh-btn').addEventListener('click', function () {
   });
 });
 
-<<<<<<< HEAD
-function kembalikan(e) {
-  const id = e.target.dataset.id;
-  if (id) jalankan(() => panggil(`/loans/${id}/return`, { method: 'PATCH' }));
-}
-
-[daftarRiwayat, daftarRiwayatHp].forEach((el) => el.addEventListener('click', kembalikan));
-
-inputTanggal.value = hariIni();
-
-// jalankan data
-muatData();
-
-=======
 // Saat halaman pertama kali dibuka, langsung ambil data
 refresh().catch(function (error) {
   tampilkanPesan(error.message, false);
 });
->>>>>>> 69bfc7a76296291cd2943d25bbda19faf88c9691
