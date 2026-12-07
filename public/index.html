@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<<<<<<< HEAD
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PinjamLab</title>
@@ -10,36 +9,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- Tailwind CSS (CDN). Tidak ada JavaScript buatan sendiri di halaman ini. -->
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-=======
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PinjamLab - Aplikasi peminjaman alat kelas</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['"Noto Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
-          colors: {
-            brand: { DEFAULT: '#0F7490', dark: '#0F6A80' },
-            page: '#F0F8FA',
-            ink: '#0F3040',
-            muted: '#4C6B77',
-            body: '#2D4B58',
-            line: '#E3EEF2',
-            field: '#B7D3DB',
-          },
-          boxShadow: { card: '0 2px 10px rgba(15, 76, 102, 0.08)' },
-        },
-      },
-    };
-  </script>
->>>>>>> 69bfc7a76296291cd2943d25bbda19faf88c9691
 </head>
 <body class="bg-[#F0F7F8] font-['Noto_Sans',system-ui,sans-serif] text-[15px] leading-snug text-[#0F2A35]">
 
@@ -48,7 +17,6 @@
   <div class="mx-auto flex max-w-[1280px] flex-col gap-3.5 px-4 pb-4 pt-7 md:flex-row md:items-center md:justify-between md:px-10 md:py-6">
     <div>
       <h1 class="text-[28px] font-bold leading-tight md:text-3xl">PinjamLab</h1>
-<<<<<<< HEAD
       <p class="text-sm text-[#CFFAFE]">Aplikasi peminjaman alat kelas</p>
     </div>
     <a id="refresh-btn" href="index.html"
@@ -83,32 +51,6 @@
       <h2 id="t-alat" class="mb-3.5 text-lg font-bold">Daftar alat</h2>
       <div aria-hidden="true" class="hidden grid-cols-[56px_1fr_170px_150px] border-b border-[#DCEBEE] py-2 text-xs font-semibold uppercase tracking-wider text-[#5B7480] md:grid">
         <span>No</span><span>Nama alat</span><span>Kategori</span><span>Status</span>
-=======
-      <p class="text-sm text-[#D6EEF4]">Aplikasi peminjaman peralatan kelas</p>
-    </div>
-    <button id="refresh-btn" type="button" class="mt-3 w-full rounded-xl bg-white px-5 py-3 text-[15px] font-semibold text-brand-dark shadow-card md:mt-0 md:w-auto">
-      Muat ulang
-    </button>
-  </header>
-
-  <main class="space-y-4 px-4 pb-10 pt-4 md:space-y-5 md:px-10 md:pb-14 md:pt-6">
-    <!-- Notifikasi  -->
-    <div id="message" class="hidden" role="status" aria-live="polite"></div>
-
-    <!-- Statistik -->
-    <section class="grid grid-cols-3 gap-2.5 md:gap-5" aria-label="Statistik alat">
-      <div class="rounded-[14px] bg-white px-3 py-3 shadow-card md:rounded-2xl md:px-[18px] md:py-4">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-muted md:text-xs">Total</p>
-        <p id="stat-total" class="text-[28px] font-bold leading-tight text-ink md:text-[32px]">0</p>
-      </div>
-      <div class="rounded-[14px] bg-white px-3 py-3 shadow-card md:rounded-2xl md:px-[18px] md:py-4">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-muted md:text-xs">Tersedia</p>
-        <p id="stat-available" class="text-[28px] font-bold leading-tight text-teal-700 md:text-[32px]">0</p>
-      </div>
-      <div class="rounded-[14px] bg-white px-3 py-3 shadow-card md:rounded-2xl md:px-[18px] md:py-4">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-muted md:text-xs">Dipinjam</p>
-        <p id="stat-borrowed" class="text-[28px] font-bold leading-tight text-amber-700 md:text-[32px]">0</p>
->>>>>>> 69bfc7a76296291cd2943d25bbda19faf88c9691
       </div>
       <ul id="equipment-list">
         <li class="grid grid-cols-[1fr_auto] items-center gap-x-2 border-b border-[#DCEBEE] py-3 md:min-h-[58px] md:grid-cols-[56px_1fr_170px_150px]">
@@ -193,6 +135,8 @@
     </section>
   </div>
 
+  <div class="grid items-start gap-3.5 lg:grid-cols-2 lg:gap-6">
+
   <!-- Riwayat peminjaman -->
   <section aria-labelledby="t-riwayat" class="rounded-2xl bg-white p-4 shadow-sm md:p-5">
     <h2 id="t-riwayat" class="mb-3.5 text-lg font-bold">Riwayat peminjaman</h2>
@@ -247,7 +191,7 @@
   <!-- Tambah alat -->
   <section aria-labelledby="t-tambah" class="rounded-2xl bg-white p-4 shadow-sm md:p-5">
     <h2 id="t-tambah" class="mb-3.5 text-lg font-bold">Tambah alat</h2>
-    <form class="grid gap-3.5 md:grid-cols-[1fr_1fr_220px] md:items-end md:gap-5">
+    <form class="grid gap-3.5">
       <div class="grid gap-1.5">
         <label for="equipment-name" class="text-[13px] font-semibold text-[#0F6E7E]">Nama alat</label>
         <input id="equipment-name" name="equipment-name" type="text" required maxlength="80" placeholder="Contoh: Mouse Gaming"
@@ -262,6 +206,8 @@
               class="h-12 w-full rounded-xl border-[1.5px] border-[#0E7490] bg-white font-bold text-[#0E7490] hover:bg-[#EEF6F8] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#0E7490]/30">Tambah alat</button>
     </form>
   </section>
+
+  </div>
 
 </main>
 </body>
