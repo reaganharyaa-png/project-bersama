@@ -1,5 +1,8 @@
-const $ = (id) => document.getElementById(id);
+// public/app.js - PinjamLab (versi pemula)
+// File ini mengatur halaman: mengambil data dari server, menampilkannya,
+// dan menangani klik tombol.
 
+<<<<<<< HEAD
 // statistik
 const total = $('stat-total');
 const tersedia = $('stat-available');
@@ -62,144 +65,228 @@ function tampilkanPesan(teks, gagal) {
   pesan.textContent = teks;
   clearTimeout(waktuPesan);
   waktuPesan = setTimeout(() => (pesan.className = 'hidden'), 4000);
+=======
+// Fungsi kecil untuk mengambil elemen HTML berdasarkan ID-nya
+function ambil(id) {
+  return document.getElementById(id);
+>>>>>>> 69bfc7a76296291cd2943d25bbda19faf88c9691
 }
 
-async function panggil(alamat, pilihan) {
-  let jawaban;
+// ---------------------------------------------------------
+// 1. REQUEST: berbicara dengan server (API)
+// ---------------------------------------------------------
+async function request(url, method, body) {
+  const pengaturan = { method: method || 'GET', headers: {} };
+
+  // Kalau ada data yang dikirim, ubah menjadi JSON
+  if (body) {
+    pengaturan.headers['Content-Type'] = 'application/json';
+    pengaturan.body = JSON.stringify(body);
+  }
+
+  const respons = await fetch(url, pengaturan);
+  const data = await respons.json();
+  data.kode = respons.status; // simpan kode status (200, 201, dst.)
+
+  // Kalau server membalas error (400, 404, 409, 500), lempar pesannya
+  if (respons.ok === false) {
+    const error = new Error(data.message || 'Terjadi kesalahan');
+    error.kode = respons.status; // simpan kode error (misalnya 409)
+    throw error;
+  }
+  return data;
+}
+
+// ---------------------------------------------------------
+// 2. PESAN: menampilkan tulisan di kotak pesan
+// ---------------------------------------------------------
+function tampilkanPesan(teks, berhasil) {
+  const kotak = ambil('message');
+  kotak.textContent = teks;
+  if (berhasil) {
+    kotak.className = 'mt-4 rounded-lg px-4 py-3 text-sm bg-green-100 text-green-800';
+  } else {
+    kotak.className = 'mt-4 rounded-lg px-4 py-3 text-sm bg-amber-100 text-amber-800';
+  }
+}
+
+// ---------------------------------------------------------
+// 3. RENDER: menggambar data ke halaman
+// ---------------------------------------------------------
+
+// Membuat satu kolom (td) berisi teks, lalu memasukkannya ke baris (tr)
+function buatKolom(baris, teks, kelas) {
+  const kolom = document.createElement('td');
+  kolom.className = kelas || 'px-4 py-3';
+  kolom.textContent = teks; // textContent lebih aman daripada innerHTML
+  baris.appendChild(kolom);
+  return kolom;
+}
+
+// Kartu ringkasan: total, tersedia, dipinjam
+function tampilkanRingkasan(daftarAlat) {
+  let jumlahDipinjam = 0;
+  for (let i = 0; i < daftarAlat.length; i++) {
+    if (daftarAlat[i].status === 'borrowed') {
+      jumlahDipinjam = jumlahDipinjam + 1;
+    }
+  }
+  ambil('stat-total').textContent = daftarAlat.length;
+  ambil('stat-available').textContent = daftarAlat.length - jumlahDipinjam;
+  ambil('stat-borrowed').textContent = jumlahDipinjam;
+}
+
+// Tabel daftar alat
+function tampilkanDaftarAlat(daftarAlat) {
+  const isiTabel = ambil('equipment-list');
+  isiTabel.innerHTML = ''; // kosongkan dulu
+
+  for (let i = 0; i < daftarAlat.length; i++) {
+    const alat = daftarAlat[i];
+    const dipinjam = alat.status === 'borrowed';
+    const baris = document.createElement('tr');
+
+    buatKolom(baris, i + 1);
+    buatKolom(baris, alat.name);
+    buatKolom(baris, alat.category);
+
+    if (dipinjam) {
+      // Alat yang dipinjam: baris berwarna kuning dan bisa diklik
+      baris.className = 'bg-amber-50 cursor-pointer hover:bg-amber-100';
+      buatKolom(baris, 'Dipinjam', 'px-4 py-3 font-semibold text-amber-700');
+
+      // Kalau baris ini diklik, muncul pesan
+      baris.addEventListener('click', function () {
+        tampilkanPesan('Barang telah dipinjam', false);
+      });
+    } else {
+      buatKolom(baris, 'Tersedia', 'px-4 py-3 font-semibold text-teal-700');
+    }
+
+    isiTabel.appendChild(baris);
+  }
+}
+
+// Pilihan alat di form: semua alat tetap tampil (termasuk yang dipinjam)
+function tampilkanPilihanAlat(daftarAlat) {
+  const pilihan = ambil('equipment-id');
+  pilihan.innerHTML = '<option value="">Pilih alat yang tersedia</option>';
+
+  for (let i = 0; i < daftarAlat.length; i++) {
+    const alat = daftarAlat[i];
+    const opsi = document.createElement('option');
+    opsi.value = alat.id;
+    opsi.textContent = alat.name + ' (' + alat.category + ')';
+    pilihan.appendChild(opsi);
+  }
+}
+
+// Tabel riwayat peminjaman
+function tampilkanRiwayat(daftarPinjam) {
+  const isiTabel = ambil('loan-list');
+  isiTabel.innerHTML = '';
+
+  for (let i = 0; i < daftarPinjam.length; i++) {
+    const pinjam = daftarPinjam[i];
+    const masihDipinjam = pinjam.status === 'dipinjam';
+    const baris = document.createElement('tr');
+
+    buatKolom(baris, pinjam.equipment_name);
+    buatKolom(baris, pinjam.borrower_name);
+    buatKolom(baris, new Date(pinjam.borrowed_at).toLocaleString('id-ID'));
+
+    if (masihDipinjam) {
+      buatKolom(baris, 'Dipinjam', 'px-4 py-3 font-semibold text-amber-700');
+    } else {
+      buatKolom(baris, 'Dikembalikan', 'px-4 py-3 font-semibold text-teal-700');
+    }
+
+    // Kolom aksi: tombol Kembalikan hanya untuk yang masih dipinjam
+    const kolomAksi = buatKolom(baris, '');
+    if (masihDipinjam) {
+      const tombol = document.createElement('button');
+      tombol.type = 'button';
+      tombol.textContent = 'Kembalikan';
+      tombol.className = 'rounded-lg bg-teal-700 px-3 py-1 text-white hover:bg-teal-800';
+      tombol.addEventListener('click', function () {
+        kembalikan(pinjam.id, tombol);
+      });
+      kolomAksi.appendChild(tombol);
+    }
+
+    isiTabel.appendChild(baris);
+  }
+}
+
+// ---------------------------------------------------------
+// 4. REFRESH: ambil data terbaru lalu gambar ulang halaman
+// ---------------------------------------------------------
+async function refresh() {
+  const alat = await request('/api/equipment');
+  const pinjam = await request('/api/loans');
+
+  tampilkanRingkasan(alat.data);
+  tampilkanDaftarAlat(alat.data);
+  tampilkanPilihanAlat(alat.data);
+  tampilkanRiwayat(pinjam.data);
+}
+
+// ---------------------------------------------------------
+// 5. AKSI: apa yang terjadi saat tombol diklik
+// ---------------------------------------------------------
+
+// Mengembalikan alat
+async function kembalikan(idPinjam, tombol) {
+  tombol.disabled = true; // cegah klik dua kali
   try {
-    jawaban = await fetch('/api' + alamat, pilihan);
-  } catch {
-    throw new Error('Tidak dapat terhubung ke server.');
+    const hasil = await request('/api/loans/' + idPinjam + '/return', 'PATCH');
+    tampilkanPesan(hasil.message || 'Berhasil dikembalikan', true);
+    await refresh();
+  } catch (error) {
+    tampilkanPesan(error.message, false);
+    tombol.disabled = false;
   }
-  const isi = await jawaban.json().catch(() => ({}));
-  if (!jawaban.ok) throw new Error(isi.message || 'Terjadi kesalahan.');
-  return isi;
 }
 
-function tampilkanAlat(alat) {
-  const sedia = alat.filter((a) => a.status === 'available');
+// Form pinjam
+ambil('borrow-form').addEventListener('submit', async function (event) {
+  event.preventDefault(); // cegah halaman reload
 
-  total.textContent = alat.length;
-  tersedia.textContent = sedia.length;
-  dipinjam.textContent = alat.length - sedia.length;
+  const tombol = ambil('btn-borrow');
+  tombol.disabled = true;
 
-  daftarAlat.innerHTML = alat
-    .map((a, i) => `
-      <tr class="border-b border-line">
-        <td class="py-4">${i + 1}</td>
-        <td class="py-4 font-semibold">${aman(a.name)}</td>
-        <td class="py-4">${aman(a.category)}</td>
-        <td class="py-4">${lencanaAlat(a.status)}</td>
-      </tr>`)
-    .join('');
-
-  daftarAlatHp.innerHTML = alat
-    .map((a) => `
-      <li class="flex items-center justify-between border-b border-line py-3">
-        <div>
-          <p class="font-semibold">${aman(a.name)}</p>
-          <p class="text-xs text-muted">${aman(a.category)}</p>
-        </div>
-        ${lencanaAlat(a.status)}
-      </li>`)
-    .join('');
-
-  pilihAlat.innerHTML =
-    '<option value="" disabled selected>Pilih alat yang tersedia</option>' +
-    sedia.map((a) => `<option value="${a.id}">${aman(a.name)}</option>`).join('');
-}
-
-const tombolKembali = (r, kelas, kosong) =>
-  r.status === 'dipinjam'
-    ? `<button type="button" data-id="${r.id}" class="${kelas}${TOMBOL}">Kembali</button>`
-    : kosong;
-
-function tampilkanRiwayat(riwayat) {
-  if (riwayat.length === 0) {
-    daftarRiwayat.innerHTML = '<tr><td colspan="5" class="py-4 text-center">Belum ada riwayat peminjaman.</td></tr>';
-    daftarRiwayatHp.innerHTML = '<p class="py-2 text-center text-sm text-muted">Belum ada riwayat peminjaman.</p>';
-    return;
-  }
-
-  daftarRiwayat.innerHTML = riwayat
-    .map((r) => `
-      <tr class="border-b border-line">
-        <td class="py-3 font-semibold">${aman(r.equipment_name)}</td>
-        <td class="py-3">${aman(r.borrower_name)}</td>
-        <td class="py-3">${tulisTanggal(r.borrowed_at)}</td>
-        <td class="py-3">${lencanaRiwayat(r.status)}</td>
-        <td class="py-3">${tombolKembali(r, '', '-')}</td>
-      </tr>`)
-    .join('');
-
-  daftarRiwayatHp.innerHTML = riwayat
-    .map((r) => `
-      <div class="rounded-xl border border-line p-3">
-        <div class="flex items-center justify-between">
-          <p class="font-semibold">${aman(r.equipment_name)}</p>
-          ${lencanaRiwayat(r.status)}
-        </div>
-        <p class="mt-2 text-[13px]">Peminjam: ${aman(r.borrower_name)}</p>
-        <p class="text-[13px]">Tanggal: ${tulisTanggal(r.borrowed_at)}</p>
-        ${tombolKembali(r, 'mt-3 w-full ', '')}
-      </div>`)
-    .join('');
-}
-
-async function muatData() {
   try {
-    const alat = await panggil('/equipment');
-    const riwayat = await panggil('/loans');
-    tampilkanAlat(alat.data);
-    tampilkanRiwayat(riwayat.data);
-    return true;
-  } catch (galat) {
-    tampilkanPesan(galat.message, true);
-    return false;
-  }
-}
-
-tombolMuat.addEventListener('click', async () => {
-  tombolMuat.disabled = true;
-  if (await muatData()) tampilkanPesan('Data berhasil dimuat ulang.', false);
-  tombolMuat.disabled = false;
-});
-
-async function jalankan(kerja) {
-  try {
-    const hasil = await kerja();
-    tampilkanPesan(hasil.message, false);
-  } catch (galat) {
-    tampilkanPesan(galat.message, true);
-  }
-  muatData();
-}
-
-formPinjam.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const nama = inputNama.value.trim();
-
-  if (nama.length < 2 || nama.length > 80) {
-    return tampilkanPesan('Nama peminjam harus 2 sampai 80 karakter.', true);
-  }
-  if (!pilihAlat.value) {
-    return tampilkanPesan('Pilih alat terlebih dahulu.', true);
-  }
-
-  tombolPinjam.disabled = true;
-  await jalankan(async () => {
-    const hasil = await panggil('/loans', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ equipment_id: Number(pilihAlat.value), borrower_name: nama }),
+    const hasil = await request('/api/loans', 'POST', {
+      equipment_id: Number(ambil('equipment-id').value),
+      borrower_name: ambil('borrower-name').value.trim(),
     });
-    formPinjam.reset();
-    inputTanggal.value = hariIni();
-    return hasil;
-  });
-  tombolPinjam.disabled = false;
+    tampilkanPesan(hasil.message || 'Berhasil dipinjam', true);
+    ambil('borrower-name').value = '';
+    await refresh();
+    console.log('Berhasil dipinjam - kode ' + hasil.kode, hasil); // lihat di F12
+    alert('Berhasil dipinjam');
+  } catch (error) {
+    if (error.kode === 409) {
+      // Alat yang dipilih sedang dipinjam
+      tampilkanPesan('Barang telah dipinjam', false);
+      alert('Barang telah dipinjam');
+    } else {
+      tampilkanPesan(error.message, false);
+    }
+    console.error('Gagal meminjam - kode ' + error.kode + ': ' + error.message); // lihat di F12
+  }
+
+  tombol.disabled = false;
 });
 
+// Tombol muat ulang
+ambil('refresh-btn').addEventListener('click', function () {
+  refresh().catch(function (error) {
+    tampilkanPesan(error.message, false);
+  });
+});
+
+<<<<<<< HEAD
 function kembalikan(e) {
   const id = e.target.dataset.id;
   if (id) jalankan(() => panggil(`/loans/${id}/return`, { method: 'PATCH' }));
@@ -212,3 +299,9 @@ inputTanggal.value = hariIni();
 // jalankan data
 muatData();
 
+=======
+// Saat halaman pertama kali dibuka, langsung ambil data
+refresh().catch(function (error) {
+  tampilkanPesan(error.message, false);
+});
+>>>>>>> 69bfc7a76296291cd2943d25bbda19faf88c9691
