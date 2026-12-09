@@ -38,13 +38,26 @@ async function request(url, method, body) {
     pengaturan.body = JSON.stringify(body);
   }
 
-  const respons = await fetch(url, pengaturan);
-  const data = await respons.json();
+  // Kalau server mati / alamat salah, fetch akan gagal di sini
+  let respons;
+  try {
+    respons = await fetch(url, pengaturan);
+  } catch (e) {
+    throw new Error('Tidak dapat terhubung ke server.');
+  }
+
+  // Kalau balasan bukan JSON (misalnya halaman 404), jangan sampai error aneh
+  let data = {};
+  try {
+    data = await respons.json();
+  } catch (e) {
+    data = {};
+  }
   data.kode = respons.status; // simpan kode status (200, 201, dst.)
 
   // Kalau server membalas error (400, 404, 409, 500), lempar pesannya
   if (respons.ok === false) {
-    const error = new Error(data.message || 'Terjadi kesalahan');
+    const error = new Error(data.message || 'Terjadi kesalahan (kode ' + respons.status + ')');
     error.kode = respons.status;
     throw error;
   }

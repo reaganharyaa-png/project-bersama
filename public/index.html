@@ -7,9 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<!-- Tailwind CSS (CDN). Tidak ada JavaScript buatan sendiri di halaman ini. -->
+<!-- Tailwind (CDN). Kelas yang dibuat oleh app.js juga ikut terbaca. -->
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 </head>
+
 <body class="bg-[#F0F7F8] font-['Noto_Sans',system-ui,sans-serif] text-[15px] leading-snug text-[#0F2A35]">
 
 <!-- Header -->
@@ -19,86 +20,49 @@
       <h1 class="text-[28px] font-bold leading-tight md:text-3xl">PinjamLab</h1>
       <p class="text-sm text-[#CFFAFE]">Aplikasi peminjaman alat kelas</p>
     </div>
-    <a id="refresh-btn" href="index.html"
-       class="rounded-xl bg-white px-5 py-3 text-center text-[15px] font-semibold text-[#0E7490] hover:bg-[#CFFAFE] focus:outline-none focus-visible:ring-4 focus-visible:ring-white/60 md:py-2.5">Muat ulang</a>
+    <button type="button" id="refresh-btn"
+            class="rounded-xl bg-white px-5 py-3 text-[15px] font-semibold text-[#0E7490] hover:bg-[#CFFAFE] focus:outline-none focus-visible:ring-4 focus-visible:ring-white/60 md:py-2.5">Muat ulang</button>
   </div>
 </header>
 
 <main class="mx-auto grid max-w-[1280px] gap-3.5 px-4 pb-10 pt-3.5 md:gap-5 md:px-10 md:pt-6">
 
-  <p id="message" role="status" class="rounded-xl bg-[#CCFBF1] px-4 py-3 text-sm text-[#115E59]">Berhasil dipinjam</p>
+  <!-- Pesan (diisi oleh app.js) -->
+  <p id="message" role="status" aria-live="polite" class="hidden"></p>
 
   <!-- Ringkasan -->
   <section aria-label="Ringkasan" class="grid grid-cols-3 gap-[11px] md:gap-5">
     <div class="rounded-[14px] bg-white p-3 md:rounded-2xl md:px-[18px] md:py-4">
       <span class="block text-[11px] font-semibold uppercase tracking-wider text-[#5B7480] md:text-xs">Total</span>
-      <strong id="stat-total" class="block text-[28px] font-bold leading-tight md:text-[34px]">6</strong>
+      <strong id="stat-total" class="block text-[28px] font-bold leading-tight md:text-[34px]">0</strong>
     </div>
     <div class="rounded-[14px] bg-white p-3 md:rounded-2xl md:px-[18px] md:py-4">
       <span class="block text-[11px] font-semibold uppercase tracking-wider text-[#5B7480] md:text-xs">Tersedia</span>
-      <strong id="stat-available" class="block text-[28px] font-bold leading-tight text-[#0F766E] md:text-[34px]">4</strong>
+      <strong id="stat-available" class="block text-[28px] font-bold leading-tight text-[#0F766E] md:text-[34px]">0</strong>
     </div>
     <div class="rounded-[14px] bg-white p-3 md:rounded-2xl md:px-[18px] md:py-4">
       <span class="block text-[11px] font-semibold uppercase tracking-wider text-[#5B7480] md:text-xs">Dipinjam</span>
-      <strong id="stat-borrowed" class="block text-[28px] font-bold leading-tight text-[#B45309] md:text-[34px]">2</strong>
+      <strong id="stat-borrowed" class="block text-[28px] font-bold leading-tight text-[#B45309] md:text-[34px]">0</strong>
     </div>
   </section>
 
+  <!-- Baris 1: Daftar alat + Form pinjam -->
   <div class="grid items-start gap-3.5 lg:grid-cols-[minmax(0,1fr)_389px] lg:gap-6">
 
-    <!-- Daftar alat -->
     <section aria-labelledby="t-alat" class="rounded-2xl bg-white p-4 shadow-sm md:p-5">
       <h2 id="t-alat" class="mb-3.5 text-lg font-bold">Daftar alat</h2>
       <div aria-hidden="true" class="hidden grid-cols-[56px_1fr_170px_150px] border-b border-[#DCEBEE] py-2 text-xs font-semibold uppercase tracking-wider text-[#5B7480] md:grid">
         <span>No</span><span>Nama alat</span><span>Kategori</span><span>Status</span>
       </div>
-      <ul id="equipment-list">
-        <li class="grid grid-cols-[1fr_auto] items-center gap-x-2 border-b border-[#DCEBEE] py-3 md:min-h-[58px] md:grid-cols-[56px_1fr_170px_150px]">
-          <span class="hidden text-[#5B7480] md:block">1</span>
-          <b class="col-start-1 font-semibold md:col-start-auto">Laptop Cadangan</b>
-          <span class="col-start-1 text-xs text-[#5B7480] md:col-start-auto md:text-[15px] md:text-[#0F2A35]">Komputer</span>
-          <span class="col-start-2 row-span-2 row-start-1 self-center md:col-start-auto md:row-span-1 md:row-start-auto"><span class="inline-block rounded-full bg-[#CCFBF1] px-3 py-[3px] text-xs font-medium text-[#0F766E]">Tersedia</span></span>
-        </li>
-        <li class="grid grid-cols-[1fr_auto] items-center gap-x-2 border-b border-[#DCEBEE] py-3 md:min-h-[58px] md:grid-cols-[56px_1fr_170px_150px]">
-          <span class="hidden text-[#5B7480] md:block">2</span>
-          <b class="col-start-1 font-semibold md:col-start-auto">Speaker Portable</b>
-          <span class="col-start-1 text-xs text-[#5B7480] md:col-start-auto md:text-[15px] md:text-[#0F2A35]">Audio</span>
-          <span class="col-start-2 row-span-2 row-start-1 self-center md:col-start-auto md:row-span-1 md:row-start-auto"><span class="inline-block rounded-full bg-[#FEF3C7] px-3 py-[3px] text-xs font-medium text-[#B45309]">Dipinjam</span></span>
-        </li>
-        <li class="grid grid-cols-[1fr_auto] items-center gap-x-2 border-b border-[#DCEBEE] py-3 md:min-h-[58px] md:grid-cols-[56px_1fr_170px_150px]">
-          <span class="hidden text-[#5B7480] md:block">3</span>
-          <b class="col-start-1 font-semibold md:col-start-auto">Kamera Action</b>
-          <span class="col-start-1 text-xs text-[#5B7480] md:col-start-auto md:text-[15px] md:text-[#0F2A35]">Multimedia</span>
-          <span class="col-start-2 row-span-2 row-start-1 self-center md:col-start-auto md:row-span-1 md:row-start-auto"><span class="inline-block rounded-full bg-[#FEF3C7] px-3 py-[3px] text-xs font-medium text-[#B45309]">Dipinjam</span></span>
-        </li>
-        <li class="grid grid-cols-[1fr_auto] items-center gap-x-2 border-b border-[#DCEBEE] py-3 md:min-h-[58px] md:grid-cols-[56px_1fr_170px_150px]">
-          <span class="hidden text-[#5B7480] md:block">4</span>
-          <b class="col-start-1 font-semibold md:col-start-auto">Stop Kontak Rol</b>
-          <span class="col-start-1 text-xs text-[#5B7480] md:col-start-auto md:text-[15px] md:text-[#0F2A35]">Aksesori</span>
-          <span class="col-start-2 row-span-2 row-start-1 self-center md:col-start-auto md:row-span-1 md:row-start-auto"><span class="inline-block rounded-full bg-[#CCFBF1] px-3 py-[3px] text-xs font-medium text-[#0F766E]">Tersedia</span></span>
-        </li>
-        <li class="grid grid-cols-[1fr_auto] items-center gap-x-2 border-b border-[#DCEBEE] py-3 md:min-h-[58px] md:grid-cols-[56px_1fr_170px_150px]">
-          <span class="hidden text-[#5B7480] md:block">5</span>
-          <b class="col-start-1 font-semibold md:col-start-auto">Layar Proyektor</b>
-          <span class="col-start-1 text-xs text-[#5B7480] md:col-start-auto md:text-[15px] md:text-[#0F2A35]">Presentasi</span>
-          <span class="col-start-2 row-span-2 row-start-1 self-center md:col-start-auto md:row-span-1 md:row-start-auto"><span class="inline-block rounded-full bg-[#CCFBF1] px-3 py-[3px] text-xs font-medium text-[#0F766E]">Tersedia</span></span>
-        </li>
-        <li class="grid grid-cols-[1fr_auto] items-center gap-x-2 border-b border-[#DCEBEE] py-3 md:min-h-[58px] md:grid-cols-[56px_1fr_170px_150px]">
-          <span class="hidden text-[#5B7480] md:block">6</span>
-          <b class="col-start-1 font-semibold md:col-start-auto">Keyboard USB</b>
-          <span class="col-start-1 text-xs text-[#5B7480] md:col-start-auto md:text-[15px] md:text-[#0F2A35]">Aksesori</span>
-          <span class="col-start-2 row-span-2 row-start-1 self-center md:col-start-auto md:row-span-1 md:row-start-auto"><span class="inline-block rounded-full bg-[#CCFBF1] px-3 py-[3px] text-xs font-medium text-[#0F766E]">Tersedia</span></span>
-        </li>
-      </ul>
+      <ul id="equipment-list"></ul>
     </section>
 
-    <!-- Form pinjam -->
     <section aria-labelledby="t-form" class="rounded-2xl bg-white p-4 shadow-sm md:p-5">
       <h2 id="t-form" class="mb-3.5 text-lg font-bold">Form pinjam</h2>
-      <form class="grid gap-3.5">
+      <form id="borrow-form" novalidate class="grid gap-3.5">
         <div class="grid gap-1.5">
           <label for="borrower-name" class="text-[13px] font-semibold text-[#0F6E7E]">Nama peminjam</label>
-          <input id="borrower-name" name="borrower-name" type="text" required minlength="2" maxlength="80" autocomplete="name" placeholder="Tulis nama peminjam"
+          <input id="borrower-name" name="borrower_name" type="text" maxlength="80" autocomplete="name" placeholder="Tulis nama peminjam"
                  class="h-[46px] w-full rounded-xl border-[1.5px] border-[#A9C4CC] bg-white px-3.5 text-base placeholder:text-[#8AA0A8] focus:border-[#0E7490] focus:outline-none focus:ring-4 focus:ring-[#0E7490]/20">
           <span class="text-xs text-[#5B7480]">2 sampai 80 karakter</span>
         </div>
@@ -106,13 +70,9 @@
         <div class="grid gap-1.5">
           <label for="equipment-id" class="text-[13px] font-semibold text-[#0F6E7E]">Pilih alat</label>
           <div class="relative">
-            <select id="equipment-id" name="equipment-id" required
+            <select id="equipment-id" name="equipment_id"
                     class="h-[46px] w-full appearance-none rounded-xl border-[1.5px] border-[#A9C4CC] bg-white px-3.5 pr-10 text-base focus:border-[#0E7490] focus:outline-none focus:ring-4 focus:ring-[#0E7490]/20">
               <option value="">Pilih alat yang tersedia</option>
-              <option value="1">Laptop Cadangan</option>
-              <option value="4">Stop Kontak Rol</option>
-              <option value="5">Layar Proyektor</option>
-              <option value="6">Keyboard USB</option>
             </select>
             <svg class="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="#5B7480" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </div>
@@ -122,7 +82,7 @@
         <div class="grid gap-1.5">
           <label for="borrow-date" class="text-[13px] font-semibold text-[#0F6E7E]">Tanggal peminjaman</label>
           <div class="relative">
-            <input id="borrow-date" name="borrow-date" type="date" required
+            <input id="borrow-date" name="borrow_date" type="date"
                    class="relative h-[46px] w-full appearance-none rounded-xl border-[1.5px] border-[#A9C4CC] bg-white px-3.5 text-base focus:border-[#0E7490] focus:outline-none focus:ring-4 focus:ring-[#0E7490]/20 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0">
             <svg class="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2.5" stroke="#0E7490" stroke-width="1.6"/><path d="M3 8.5h14M7 2.8v3M13 2.8v3" stroke="#0E7490" stroke-width="1.6" stroke-linecap="round"/></svg>
           </div>
@@ -130,85 +90,43 @@
         </div>
 
         <button id="btn-borrow" type="submit"
-                class="h-12 w-full rounded-xl border-[1.5px] border-[#0E7490] bg-[#0E7490] font-bold tracking-wider text-white hover:bg-[#0B5F77] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#0E7490]/30">PINJAM</button>
+                class="h-12 w-full rounded-xl border-[1.5px] border-[#0E7490] bg-[#0E7490] font-bold tracking-wider text-white hover:bg-[#0B5F77] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#0E7490]/30 disabled:cursor-not-allowed disabled:opacity-60">PINJAM</button>
       </form>
     </section>
   </div>
 
+  <!-- Baris 2: Riwayat peminjaman + Tambah alat -->
   <div class="grid items-start gap-3.5 lg:grid-cols-[minmax(0,1fr)_389px] lg:gap-6">
 
-  <!-- Riwayat peminjaman -->
-  <section aria-labelledby="t-riwayat" class="rounded-2xl bg-white p-4 shadow-sm md:p-5">
-    <h2 id="t-riwayat" class="mb-3.5 text-lg font-bold">Riwayat peminjaman</h2>
-    <div aria-hidden="true" class="hidden grid-cols-[1.5fr_1fr_1.4fr_1fr_120px] border-b border-[#DCEBEE] py-2 text-xs font-semibold uppercase tracking-wider text-[#5B7480] md:grid">
-      <span>Alat</span><span>Peminjam</span><span>Tanggal</span><span>Status</span><span>Aksi</span>
-    </div>
-    <ul id="loan-list" class="grid gap-3 md:block">
-
-      <li class="grid grid-cols-2 items-center gap-x-2 gap-y-0.5 rounded-xl bg-[#EEF6F8] p-3 text-[13px] md:min-h-[58px] md:grid-cols-[1.5fr_1fr_1.4fr_1fr_120px] md:gap-0 md:rounded-none md:border-b md:border-[#DCEBEE] md:bg-transparent md:p-0 md:py-3 md:text-[15px]">
-        <b class="order-1 text-[15px] font-semibold">Speaker Portable</b>
-        <span class="order-2 justify-self-end md:order-4 md:justify-self-start"><span class="inline-block rounded-full bg-[#FEF3C7] px-3 py-[3px] text-xs font-medium text-[#B45309]">Dipinjam</span></span>
-        <span class="order-3 col-span-2 mt-2 md:order-2 md:col-span-1 md:mt-0"><span class="md:hidden">Peminjam: </span>Rina</span>
-        <span class="order-4 col-span-2 md:order-3 md:col-span-1"><span class="md:hidden">Tanggal: </span>21 Nov 2026, 09.15</span>
-        <span class="order-5 col-span-2 mt-2 md:col-span-1 md:mt-0"><button type="button" aria-label="Kembalikan Speaker Portable" class="h-[46px] w-full rounded-xl border-[1.5px] border-[#0E7490] bg-white font-semibold text-[#0E7490] hover:bg-[#EEF6F8] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#0E7490]/30 md:h-[38px] md:w-auto md:px-5 md:text-sm">Kembali</button></span>
-      </li>
-
-      <li class="grid grid-cols-2 items-center gap-x-2 gap-y-0.5 rounded-xl bg-[#EEF6F8] p-3 text-[13px] md:min-h-[58px] md:grid-cols-[1.5fr_1fr_1.4fr_1fr_120px] md:gap-0 md:rounded-none md:border-b md:border-[#DCEBEE] md:bg-transparent md:p-0 md:py-3 md:text-[15px]">
-        <b class="order-1 text-[15px] font-semibold">Kamera Action</b>
-        <span class="order-2 justify-self-end md:order-4 md:justify-self-start"><span class="inline-block rounded-full bg-[#FEF3C7] px-3 py-[3px] text-xs font-medium text-[#B45309]">Dipinjam</span></span>
-        <span class="order-3 col-span-2 mt-2 md:order-2 md:col-span-1 md:mt-0"><span class="md:hidden">Peminjam: </span>Dewi</span>
-        <span class="order-4 col-span-2 md:order-3 md:col-span-1"><span class="md:hidden">Tanggal: </span>21 Nov 2026, 09.40</span>
-        <span class="order-5 col-span-2 mt-2 md:col-span-1 md:mt-0"><button type="button" aria-label="Kembalikan Kamera Action" class="h-[46px] w-full rounded-xl border-[1.5px] border-[#0E7490] bg-white font-semibold text-[#0E7490] hover:bg-[#EEF6F8] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#0E7490]/30 md:h-[38px] md:w-auto md:px-5 md:text-sm">Kembali</button></span>
-      </li>
-
-      <li class="grid grid-cols-2 items-center gap-x-2 gap-y-0.5 rounded-xl bg-[#EEF6F8] p-3 text-[13px] md:min-h-[58px] md:grid-cols-[1.5fr_1fr_1.4fr_1fr_120px] md:gap-0 md:rounded-none md:border-b md:border-[#DCEBEE] md:bg-transparent md:p-0 md:py-3 md:text-[15px]">
-        <b class="order-1 text-[15px] font-semibold">Keyboard USB</b>
-        <span class="order-2 justify-self-end md:order-4 md:justify-self-start"><span class="inline-block rounded-full bg-[#CCFBF1] px-3 py-[3px] text-xs font-medium text-[#0F766E]">Dikembalikan</span></span>
-        <span class="order-3 col-span-2 mt-2 md:order-2 md:col-span-1 md:mt-0"><span class="md:hidden">Peminjam: </span>Bima</span>
-        <span class="order-4 col-span-2 md:order-3 md:col-span-1"><span class="md:hidden">Tanggal: </span>21 Nov 2026, 08.50</span>
-        <span class="order-5 hidden text-[#5B7480] md:block">-</span>
-      </li>
-
-      <li class="grid grid-cols-2 items-center gap-x-2 gap-y-0.5 rounded-xl bg-[#EEF6F8] p-3 text-[13px] md:min-h-[58px] md:grid-cols-[1.5fr_1fr_1.4fr_1fr_120px] md:gap-0 md:rounded-none md:border-b md:border-[#DCEBEE] md:bg-transparent md:p-0 md:py-3 md:text-[15px]">
-        <b class="order-1 text-[15px] font-semibold">Layar Proyektor</b>
-        <span class="order-2 justify-self-end md:order-4 md:justify-self-start"><span class="inline-block rounded-full bg-[#CCFBF1] px-3 py-[3px] text-xs font-medium text-[#0F766E]">Dikembalikan</span></span>
-        <span class="order-3 col-span-2 mt-2 md:order-2 md:col-span-1 md:mt-0"><span class="md:hidden">Peminjam: </span>Sari</span>
-        <span class="order-4 col-span-2 md:order-3 md:col-span-1"><span class="md:hidden">Tanggal: </span>20 Nov 2026, 13.20</span>
-        <span class="order-5 hidden text-[#5B7480] md:block">-</span>
-      </li>
-
-      <li class="grid grid-cols-2 items-center gap-x-2 gap-y-0.5 rounded-xl bg-[#EEF6F8] p-3 text-[13px] md:min-h-[58px] md:grid-cols-[1.5fr_1fr_1.4fr_1fr_120px] md:gap-0 md:rounded-none md:border-b md:border-[#DCEBEE] md:bg-transparent md:p-0 md:py-3 md:text-[15px]">
-        <b class="order-1 text-[15px] font-semibold">Laptop Cadangan</b>
-        <span class="order-2 justify-self-end md:order-4 md:justify-self-start"><span class="inline-block rounded-full bg-[#CCFBF1] px-3 py-[3px] text-xs font-medium text-[#0F766E]">Dikembalikan</span></span>
-        <span class="order-3 col-span-2 mt-2 md:order-2 md:col-span-1 md:mt-0"><span class="md:hidden">Peminjam: </span>Tono</span>
-        <span class="order-4 col-span-2 md:order-3 md:col-span-1"><span class="md:hidden">Tanggal: </span>20 Nov 2026, 10.05</span>
-        <span class="order-5 hidden text-[#5B7480] md:block">-</span>
-      </li>
-
-    </ul>
-  </section>
-
-  <!-- Tambah alat -->
-  <section aria-labelledby="t-tambah" class="rounded-2xl bg-white p-4 shadow-sm md:p-5">
-    <h2 id="t-tambah" class="mb-3.5 text-lg font-bold">Tambah alat</h2>
-    <form class="grid gap-3.5">
-      <div class="grid gap-1.5">
-        <label for="equipment-name" class="text-[13px] font-semibold text-[#0F6E7E]">Nama alat</label>
-        <input id="equipment-name" name="equipment-name" type="text" required maxlength="80" placeholder="Contoh: Mouse Gaming"
-               class="h-[46px] w-full rounded-xl border-[1.5px] border-[#A9C4CC] bg-white px-3.5 text-base placeholder:text-[#8AA0A8] focus:border-[#0E7490] focus:outline-none focus:ring-4 focus:ring-[#0E7490]/20">
+    <section aria-labelledby="t-riwayat" class="rounded-2xl bg-white p-4 shadow-sm md:p-5">
+      <h2 id="t-riwayat" class="mb-3.5 text-lg font-bold">Riwayat peminjaman</h2>
+      <div aria-hidden="true" class="hidden grid-cols-[1.5fr_1fr_1.4fr_1fr_120px] border-b border-[#DCEBEE] py-2 text-xs font-semibold uppercase tracking-wider text-[#5B7480] md:grid">
+        <span>Alat</span><span>Peminjam</span><span>Tanggal</span><span>Status</span><span>Aksi</span>
       </div>
-      <div class="grid gap-1.5">
-        <label for="equipment-category" class="text-[13px] font-semibold text-[#0F6E7E]">Kategori</label>
-        <input id="equipment-category" name="equipment-category" type="text" required maxlength="40" placeholder="Contoh: Aksesori"
-               class="h-[46px] w-full rounded-xl border-[1.5px] border-[#A9C4CC] bg-white px-3.5 text-base placeholder:text-[#8AA0A8] focus:border-[#0E7490] focus:outline-none focus:ring-4 focus:ring-[#0E7490]/20">
-      </div>
-      <button id="btn-add-equipment" type="submit"
-              class="h-12 w-full rounded-xl border-[1.5px] border-[#0E7490] bg-white font-bold text-[#0E7490] hover:bg-[#EEF6F8] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#0E7490]/30">Tambah alat</button>
-    </form>
-  </section>
+      <ul id="loan-list" class="grid gap-3 md:block"></ul>
+    </section>
 
+    <section aria-labelledby="t-tambah" class="rounded-2xl bg-white p-4 shadow-sm md:p-5">
+      <h2 id="t-tambah" class="mb-3.5 text-lg font-bold">Tambah alat</h2>
+      <form id="add-form" novalidate class="grid gap-3.5">
+        <div class="grid gap-1.5">
+          <label for="equipment-name" class="text-[13px] font-semibold text-[#0F6E7E]">Nama alat</label>
+          <input id="equipment-name" name="name" type="text" maxlength="80" placeholder="Contoh: Mouse Gaming"
+                 class="h-[46px] w-full rounded-xl border-[1.5px] border-[#A9C4CC] bg-white px-3.5 text-base placeholder:text-[#8AA0A8] focus:border-[#0E7490] focus:outline-none focus:ring-4 focus:ring-[#0E7490]/20">
+        </div>
+        <div class="grid gap-1.5">
+          <label for="equipment-category" class="text-[13px] font-semibold text-[#0F6E7E]">Kategori</label>
+          <input id="equipment-category" name="category" type="text" maxlength="40" placeholder="Contoh: Aksesori"
+                 class="h-[46px] w-full rounded-xl border-[1.5px] border-[#A9C4CC] bg-white px-3.5 text-base placeholder:text-[#8AA0A8] focus:border-[#0E7490] focus:outline-none focus:ring-4 focus:ring-[#0E7490]/20">
+        </div>
+        <button id="btn-add-equipment" type="submit"
+                class="h-12 w-full rounded-xl border-[1.5px] border-[#0E7490] bg-white font-bold text-[#0E7490] hover:bg-[#EEF6F8] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#0E7490]/30 disabled:cursor-not-allowed disabled:opacity-60">Tambah alat</button>
+      </form>
+    </section>
   </div>
 
 </main>
+
+<script src="app.js"></script>
 </body>
 </html>
