@@ -127,6 +127,21 @@
 
 </main>
 
+<!-- Popup (dibuka oleh app.js lewat tampilkanPopup) -->
+<dialog id="popup" aria-labelledby="popup-title" aria-describedby="popup-text"
+        class="w-[calc(100%-32px)] max-w-sm rounded-2xl bg-white p-0 text-[#0F2A35] shadow-xl backdrop:bg-[#0F2A35]/50">
+  <div class="p-6 text-center">
+    <div id="popup-icon" aria-hidden="true"
+         class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#FEF3C7] text-2xl font-bold text-[#B45309]">!</div>
+    <h3 id="popup-title" class="text-lg font-bold">Judul</h3>
+    <p id="popup-text" class="mt-1.5 text-sm text-[#5B7480]">Isi pesan</p>
+    <form method="dialog" class="mt-5">
+      <button id="popup-ok" type="submit" autofocus
+              class="h-12 w-full rounded-xl border-[1.5px] border-[#0E7490] bg-[#0E7490] font-bold text-white hover:bg-[#0B5F77] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#0E7490]/30">Oke</button>
+    </form>
+  </div>
+</dialog>
+
 <script src="app.js"></script>
 </body>
 </html>
